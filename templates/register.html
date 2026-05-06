@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Register - AI Disk Simulator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+  <div class="navbar">
+    <div class="logo">
+      <h2>AI Disk Simulator</h2>
+      <p>Advanced Astrophysics Modeling</p>
+    </div>
+    <div class="nav-buttons">
+      <a href="/" class="btn">Home</a>
+      <a href="/login" class="btn">Login</a>
+    </div>
+  </div>
+
+  <div class="hero" style="padding: 60px 50px;">
+    <div class="hero-content">
+      <h1>Create Account</h1>
+      <p>Join the community of astrophysics researchers and access advanced simulation tools.</p>
+    </div>
+  </div>
+
+  <div class="featured-section" style="padding: 60px 50px;">
+    <div class="form-card" id="register-card">
+      <h2>Register</h2>
+
+      <form id="register-form">
+        <input id="register-username" type="text" placeholder="Username" />
+        <input id="register-email" type="email" placeholder="Email" />
+        <input id="register-password" type="password" placeholder="Password" />
+        <button type="submit">Create Account</button>
+      </form>
+
+      <p class="switch-text">
+        Already have an account?
+        <a href="/login">Sign In</a>
+      </p>
+      <p id="register-status" class="status-text"></p>
+    </div>
+
+    <div class="simulation-box hidden" id="register-simulation">
+      <h2>Accretion Disk Simulator</h2>
+
+      <div class="option-group">
+        <label for="r_min">Minimum Radius</label>
+        <select id="r_min">
+          <option value="1">1 AU</option>
+          <option value="2">2 AU</option>
+          <option value="5">5 AU</option>
+          <option value="10">10 AU</option>
+          <option value="15">15 AU</option>
+          <option value="20">20 AU</option>
+          <option value="25">25 AU</option>
+          <option value="30">30 AU</option>
+        </select>
+      </div>
+
+      <div class="option-group">
+        <label for="r_max">Maximum Radius</label>
+        <select id="r_max">
+          <option value="50">50 AU</option>
+          <option value="75">75 AU</option>
+          <option value="100" selected>100 AU</option>
+          <option value="125">125 AU</option>
+          <option value="150">150 AU</option>
+          <option value="175">175 AU</option>
+          <option value="200">200 AU</option>
+        </select>
+      </div>
+
+      <div class="option-group">
+        <label for="n_points">Number of Points</label>
+        <select id="n_points">
+          <option value="50">50</option>
+          <option value="100">100</option>
+          <option value="150">150</option>
+          <option value="200" selected>200</option>
+          <option value="250">250</option>
+          <option value="300">300</option>
+          <option value="400">400</option>
+          <option value="500">500</option>
+        </select>
+      </div>
+
+      <div class="option-group">
+        <label for="time_steps">Time Steps</label>
+        <select id="time_steps">
+          <option value="50">50</option>
+          <option value="100">100</option>
+          <option value="150">150</option>
+          <option value="200" selected>200</option>
+          <option value="300">300</option>
+          <option value="400">400</option>
+          <option value="500">500</option>
+        </select>
+      </div>
+
+      <div class="option-group">
+        <label for="dt">Time Delta (dt)</label>
+        <select id="dt">
+          <option value="0.001">0.001</option>
+          <option value="0.005">0.005</option>
+          <option value="0.01" selected>0.01</option>
+          <option value="0.02">0.02</option>
+          <option value="0.03">0.03</option>
+          <option value="0.05">0.05</option>
+        </select>
+      </div>
+
+      <div class="option-group">
+        <label for="viscosity">Viscosity Parameter</label>
+        <select id="viscosity">
+          <option value="0.01">0.01</option>
+          <option value="0.05">0.05</option>
+          <option value="0.10" selected>0.10</option>
+          <option value="0.15">0.15</option>
+          <option value="0.20">0.20</option>
+        </select>
+      </div>
+
+      <button id="run-simulation-btn" type="button">Run Simulation</button>
+
+      <p id="simulation-status" class="status-text"></p>
+      <h3 class="sim-plot-title">Light curve</h3>
+      <img id="graph" width="100%" alt="Accretion disk light curve" />
+      <h3 class="sim-plot-title">Disk picture</h3>
+      <img id="disk-picture" width="100%" alt="Disk surface density from simulation" />
+    </div>
+  </div>
+
+  <script>
+    const registerForm = document.getElementById('register-form');
+    const registerStatus = document.getElementById('register-status');
+    const simulationSection = document.getElementById('register-simulation');
+    const simulationStatus = document.getElementById('simulation-status');
+
+    function showRegisterStatus(text, isError = false) {
+      registerStatus.textContent = text;
+      registerStatus.style.color = isError ? '#ff6b35' : '#4da3ff';
+    }
+
+    function showSimulationStatus(text, isError = false) {
+      simulationStatus.textContent = text;
+      simulationStatus.style.color = isError ? '#ff6b35' : '#4da3ff';
+    }
+
+    registerForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const username = document.getElementById('register-username').value.trim();
+      const email = document.getElementById('register-email').value.trim();
+      const password = document.getElementById('register-password').value.trim();
+      const registerCard = document.getElementById('register-card');
+
+      if (!username || !email || !password) {
+        showRegisterStatus('Enter username, email, and password.', true);
+        return;
+      }
+
+      registerCard.classList.add('hidden');
+      showRegisterStatus('Account created! Welcome, ' + username + '.');
+      simulationSection.classList.remove('hidden');
+    });
+
+    document.getElementById('run-simulation-btn').addEventListener('click', function () {
+      const payload = {
+        r_min: parseFloat(document.getElementById('r_min').value),
+        r_max: parseFloat(document.getElementById('r_max').value),
+        n_points: parseInt(document.getElementById('n_points').value, 10),
+        time_steps: parseInt(document.getElementById('time_steps').value, 10),
+        dt: parseFloat(document.getElementById('dt').value),
+        viscosity: parseFloat(document.getElementById('viscosity').value),
+      };
+
+      showSimulationStatus('Running simulation...');
+
+      fetch('/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (!data.image || !data.disk_image) {
+            showSimulationStatus(data.error || 'Incomplete simulation images in response.', true);
+            return;
+          }
+          document.getElementById('graph').src = 'data:image/png;base64,' + data.image;
+          document.getElementById('disk-picture').src = 'data:image/png;base64,' + data.disk_image;
+          showSimulationStatus('Simulation complete — light curve and disk picture generated.');
+        })
+        .catch((err) => showSimulationStatus('Simulation error: ' + err.message, true));
+    });
+  </script>
+</body>
+
+</html>
